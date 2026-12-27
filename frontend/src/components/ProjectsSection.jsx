@@ -1,9 +1,189 @@
-import { ExternalLink, Github, Code, Award, Settings } from "lucide-react";
+import { Expand, Github, Code, Award, Settings, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePortfolioSection } from "@/hooks/use-portfolio-section";
 
 const TAB_ICONS = { projects: Code, certificates: Award, techstack: Settings };
 
+const ProjectGallery = ({ project, expanded = false }) => {
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const hasCarousel = project.images.length > 2;
+
+  useEffect(() => {
+    if (!hasCarousel) return undefined;
+
+    const intervalId = window.setInterval(() => {
+      setActiveImageIndex((currentIndex) => (currentIndex + 1) % project.images.length);
+    }, 2500);
+
+    return () => window.clearInterval(intervalId);
+  }, [hasCarousel, project.images.length]);
+
+  return (
+    <div className={`group/gallery relative overflow-hidden bg-accent/20 ${
+      expanded ? "h-[min(65vh,36rem)] rounded-lg" : "h-48 -mx-8 -mt-8 mb-6"
+    }`}>
+      {hasCarousel ? (
+        project.images.map((image, imageIndex) => (
+          <img
+            key={image}
+            src={image}
+            alt={`${project.title} screenshot ${imageIndex + 1}`}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+              activeImageIndex === imageIndex ? "opacity-100" : "opacity-0"
+            }`}
+            loading="lazy"
+            decoding="async"
+            width="400"
+            height="192"
+          />
+        ))
+      ) : (
+        <>
+          <img
+            src={project.images[0]}
+            alt={`${project.title} screenshot`}
+            className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700"
+            loading="lazy"
+            decoding="async"
+            width="400"
+            height="192"
+          />
+          {project.images[1] && (
+            <img
+              src={project.images[1]}
+              alt={`${project.title} alternate screenshot`}
+              className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 group-hover/gallery:opacity-100"
+              loading="lazy"
+              decoding="async"
+              width="400"
+              height="192"
+            />
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
+const ProjectDetailsDialog = ({ project, onClose }) => {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const previouslyFocusedElement = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.querySelector("button")?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+      if (event.key !== "Tab") return;
+
+      const focusableElements = dialogRef.current?.querySelectorAll(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusableElements?.length) return;
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocusedElement?.focus?.();
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="project-dialog-title"
+      tabIndex={-1}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm"
+    >
+      <div className="my-auto max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-xl border border-border bg-background p-5 text-foreground shadow-2xl sm:p-8">
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div>
+            <h3 id="project-dialog-title" className="text-2xl font-bold font-serif sm:text-3xl">
+              {project.title}
+            </h3>
+            <p className="mt-1 text-sm text-foreground/60">Project overview</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md p-2 text-foreground/70 transition hover:bg-accent/40 hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+            aria-label="Close project details"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <ProjectGallery project={project} expanded />
+
+        <div className="mt-6 grid gap-6 md:grid-cols-[1fr_auto]">
+          <div className="space-y-5">
+            <section>
+              <h4 className="mb-2 text-lg font-semibold">What it does</h4>
+              <p className="leading-relaxed text-foreground/75">{project.details}</p>
+            </section>
+            <section>
+              <h4 className="mb-2 text-lg font-semibold">Key features</h4>
+              <ul className="space-y-2">
+                {project.highlights.map((highlight) => (
+                  <li key={highlight} className="flex gap-3 text-foreground/75">
+                    <span className="mt-1 text-primary" aria-hidden="true">•</span>
+                    <span>{highlight}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            {project.contribution && (
+              <section>
+                <h4 className="mb-2 text-lg font-semibold">My contribution</h4>
+                <p className="leading-relaxed text-foreground/75">{project.contribution}</p>
+              </section>
+            )}
+          </div>
+
+          <aside className="space-y-4 md:w-56">
+            <div>
+              <h4 className="mb-2 text-sm font-semibold uppercase tracking-wider text-foreground/60">Built with</h4>
+              <div className="flex flex-wrap gap-2">
+                {project.tags.map((tag) => (
+                  <span key={tag} className="rounded-sm border border-border bg-accent/30 px-2.5 py-1 text-xs text-foreground/75">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-md border border-border bg-accent/20 px-3 py-2 text-sm text-foreground/70">
+              <Github className="h-4 w-4" aria-hidden="true" />
+              GitHub repository: Private
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const ProjectsSection = () => {
+  const [selectedProject, setSelectedProject] = useState(null);
+  const closeProjectDetails = useCallback(() => setSelectedProject(null), []);
   const {
     activeTab,
     getTabProps,
@@ -56,81 +236,46 @@ export const ProjectsSection = () => {
               {projectsData.map((project, index) => (
                 <article
                   key={project.id}
-                  className="elegant-card-hover group overflow-hidden opacity-0 animate-fade-in"
+                  className="elegant-card-hover overflow-hidden opacity-0 animate-fade-in"
                   style={{ animationDelay: `${index * 0.1}s` }}
                 >
-                  <div className="relative h-48 overflow-hidden mb-6 -mx-8 -mt-8">
-                    <img
-                      src={project.image}
-                      alt={`${project.title} project screenshot`}
-                      className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${
-                        project.hoverImage ? "group-hover:opacity-0 group-hover:scale-105" : "group-hover:scale-105"
-                      }`}
-                      loading="lazy"
-                      decoding="async"
-                      width="400"
-                      height="192"
-                      fetchpriority={index < 3 ? "high" : "low"}
-                    />
-                    {project.hoverImage && (
-                      <img
-                        src={project.hoverImage}
-                        alt={`${project.title} project screenshot alternate view`}
-                        className="absolute inset-0 w-full h-full object-cover opacity-0 transition-all duration-700 group-hover:opacity-100 group-hover:scale-105"
-                        loading="lazy"
-                        decoding="async"
-                        width="400"
-                        height="192"
-                        fetchpriority="low"
-                      />
-                    )}
-                  </div>
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap gap-2">
-                      {project.tags.map((tag, i) => (
-                        <span
-                          key={`${project.id}-tag-${i}`}
-                          className="px-3 py-1 text-xs font-medium uppercase tracking-wider bg-accent/30 text-foreground/70 rounded-sm border border-border"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(project)}
+                    className="group block w-full p-8 text-left focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary/60"
+                    aria-label={`View details for ${project.title}`}
+                  >
+                    <ProjectGallery project={project} />
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap gap-2">
+                        {project.tags.slice(0, 4).map((tag) => (
+                          <span
+                            key={`${project.id}-${tag}`}
+                            className="rounded-sm border border-border bg-accent/30 px-3 py-1 text-xs font-medium uppercase tracking-wider text-foreground/70"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                        {project.tags.length > 4 && (
+                          <span className="rounded-sm border border-border bg-accent/30 px-3 py-1 text-xs text-foreground/60">
+                            +{project.tags.length - 4} more
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-xl font-bold font-serif transition-colors duration-300 group-hover:text-primary">
+                        {project.title}
+                      </h3>
+                      <p className="text-sm font-light leading-relaxed text-foreground/70">
+                        {project.description}
+                      </p>
+                      <span className="inline-flex items-center gap-2 pt-2 text-sm text-primary">
+                        View project details <Expand className="h-4 w-4" aria-hidden="true" />
+                      </span>
                     </div>
-                    <h3 className="text-xl font-bold font-serif group-hover:text-primary transition-colors duration-300">
-                      {project.title}
-                    </h3>
-                    <p className="text-foreground/70 leading-relaxed font-light text-sm">
-                      {project.description}
-                    </p>
-                    <div className="flex items-center gap-4 pt-4 border-t border-border">
-                      {project.demoUrl && project.demoUrl !== "#" && (
-                        <a
-                          href={project.demoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 text-sm text-foreground/70 hover:text-primary transition-colors duration-300"
-                        >
-                          <ExternalLink className="h-4 w-4" />
-                          <span className="uppercase tracking-wider text-xs">Live Demo</span>
-                        </a>
-                      )}
-                      {project.githubUrl && project.hasGithub ? (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 text-sm text-foreground/70 hover:text-primary transition-colors duration-300"
-                        >
-                          <Github className="h-4 w-4" />
-                          <span className="uppercase tracking-wider text-xs">GitHub</span>
-                        </a>
-                      ) : (
-                        <span className="flex items-center gap-2 text-sm text-foreground/40 italic">
-                          <Github className="h-4 w-4" />
-                          <span className="uppercase tracking-wider text-xs">Private</span>
-                        </span>
-                      )}
-                    </div>
+                  </button>
+                  <div className="mx-8 flex items-center gap-2 border-t border-border py-4 text-xs uppercase tracking-wider text-foreground/60">
+                    <Github className="h-4 w-4" aria-hidden="true" />
+                    GitHub: <span className="font-semibold">Private</span>
                   </div>
                 </article>
               ))}
@@ -215,6 +360,12 @@ export const ProjectsSection = () => {
           )}
         </div>
       </div>
+      {selectedProject && (
+        <ProjectDetailsDialog
+          project={selectedProject}
+          onClose={closeProjectDetails}
+        />
+      )}
     </section>
   );
 };

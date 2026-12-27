@@ -21,7 +21,7 @@ export const HeroSection = () => {
           <div className="space-y-6 md:space-y-8 lg:space-y-10 text-left">
             <div className="opacity-0 animate-fade-in">
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/40 border border-border text-xs md:text-sm text-foreground/80 font-medium uppercase tracking-wider">
-                Ready to innovate
+                Fourth-Year Bachelor of Science in Information Technology Student
               </span>
             </div>
 
@@ -31,12 +31,12 @@ export const HeroSection = () => {
                 <span className="block text-primary mt-1">Developer</span>
               </h1>
               <p className="text-base md:text-lg lg:text-xl text-foreground/70 font-light max-w-md">
-                IT Student | PHINMA - University of Pangasinan
+                PHINMA - University of Pangasinan | OJT Intern at CIAC
               </p>
             </div>
 
             <p className="opacity-0 animate-fade-in-delay-2 text-base md:text-lg text-foreground/80 leading-relaxed font-light max-w-xl">
-              Creating innovative, functional, and user-friendly digital solutions with intention and craft.
+              Building full-stack web applications for business management, local-government permitting, and boarding-house operations.
             </p>
 
             <div className="opacity-0 animate-fade-in-delay-3 flex flex-wrap gap-3">

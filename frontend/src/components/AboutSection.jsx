@@ -1,4 +1,4 @@
-import { Code, Award, Globe, Download, ArrowRight, Sparkles } from "lucide-react";
+import { Code, Award, GraduationCap, Download, ArrowRight, Sparkles } from "lucide-react";
 import { useAbout } from "@/hooks/use-about";
 
 export const AboutSection = () => {
@@ -14,7 +14,7 @@ export const AboutSection = () => {
           <div className="flex items-center justify-center gap-2 mt-4">
             <Sparkles className="h-5 w-5 text-primary/60" />
             <p className="section-subtitle max-w-none">
-              Transforming ideas into digital experiences
+              Practical web applications for real-world needs
             </p>
             <Sparkles className="h-5 w-5 text-primary/60" />
           </div>
@@ -32,10 +32,9 @@ export const AboutSection = () => {
             </div>
             <div className="opacity-0 animate-fade-in-delay-1">
               <p className="text-sm sm:text-base md:text-lg text-foreground/80 leading-relaxed font-light mb-6 md:mb-8">
-                A Computer Network and Telecommunications Engineering student at PHINMA - University of Pangasinan,
-                currently in my 3rd year (2023-2027). I am passionate about Front-End development and focus on
-                creating engaging digital experiences. I always strive to provide the best solutions in every project,
-                combining technical expertise with thoughtful design to build applications that are both functional and elegant.
+                I&apos;m a fourth-year Bachelor of Science in Information Technology student at PHINMA - University of Pangasinan, Dagupan branch.
+                I build full-stack applications for practical needs, including business management, local-government permitting, and boarding-house operations.
+                I&apos;m currently completing my on-the-job training at Clark International Airport Corporation (CIAC).
               </p>
             </div>
             <div className="opacity-0 animate-fade-in-delay-2 flex flex-wrap gap-4">
@@ -63,7 +62,7 @@ export const AboutSection = () => {
               <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-primary/10 rounded-full blur-3xl animate-pulse" />
               <img
                 src="/assets/FormalPic.jpg"
-                alt="Keith Ardee Lazo - Software Developer"
+                alt="Keith Ardee Lazo - Information Technology student and web developer"
                 className="relative w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-80 lg:h-80 rounded-full object-cover border-4 border-primary/30 shadow-2xl z-10"
                 loading="eager"
                 width="320"
@@ -101,12 +100,12 @@ export const AboutSection = () => {
           <div className="elegant-card-hover text-center opacity-0 animate-fade-in-delay-2">
             <div className="flex justify-center mb-4">
               <div className="p-4 rounded-sm bg-primary/10">
-                <Globe className="h-8 w-8 text-primary" />
+                <GraduationCap className="h-8 w-8 text-primary" />
               </div>
             </div>
-            <h4 className="text-4xl md:text-5xl font-bold text-primary mb-2 font-serif">3</h4>
-            <p className="text-sm uppercase tracking-wider text-foreground/60 mb-1">Years of Experience</p>
-            <p className="text-xs text-foreground/50 font-light">Continuous learning journey</p>
+            <h4 className="text-xl md:text-2xl font-bold text-primary mb-2 font-serif leading-tight">Bachelor of Science in Information Technology</h4>
+            <p className="text-sm uppercase tracking-wider text-foreground/60 mb-1">Education</p>
+            <p className="text-xs text-foreground/50 font-light">Fourth year · PHINMA University of Pangasinan</p>
           </div>
         </div>
       </div>

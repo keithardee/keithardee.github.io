@@ -12,7 +12,7 @@ export const Footer = () => {
               &copy; {currentYear} Keith Ardee Lazo. All rights reserved.
             </p>
             <p className="text-xs text-foreground/40 mt-2 font-light">
-              Software Developer | PHINMA - University of Pangasinan Graduate
+              Bachelor of Science in Information Technology Student | PHINMA - University of Pangasinan
             </p>
           </div>
 
